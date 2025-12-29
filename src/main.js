@@ -218,10 +218,20 @@ async function handleStart() {
  * Switches from the landing/permission screen to the learning HUD.
  */
 function transitionToLearning() {
-    if (elements.permissionScreen) elements.permissionScreen.classList.add('hidden');
-    if (elements.learningScreen) {
-        elements.learningScreen.classList.remove('hidden');
-        elements.learningScreen.setAttribute('aria-hidden', 'false');
+    if (elements.permissionScreen) {
+        elements.permissionScreen.classList.add('exiting');
+
+        // Wait for exiting animation before showing learning screen
+        setTimeout(() => {
+            elements.permissionScreen.classList.add('hidden');
+            if (elements.learningScreen) {
+                elements.learningScreen.classList.remove('hidden');
+                // Force reflow
+                elements.learningScreen.offsetHeight;
+                elements.learningScreen.classList.add('active');
+                elements.learningScreen.setAttribute('aria-hidden', 'false');
+            }
+        }, 300);
     }
 }
 
@@ -266,18 +276,48 @@ async function handleSignalUpdate(signals) {
 function updateEngagementHUD(engagement) {
     const { score, state, isCalibrating } = engagement;
 
-    // Engagement Values
+    // 1. Update Engagement Values & CSS Variables
     if (elements.engagementScore) elements.engagementScore.textContent = `${score}%`;
-    if (elements.engagementMeter) elements.engagementMeter.value = score;
+    document.documentElement.style.setProperty('--engagement-score', `${score}%`);
 
-    // Visual Indicator (Indicator Dot)
+    // 2. Set dynamic colors and glows based on state
+    const colors = {
+        engaged: { start: '#22c55e', end: '#10b981', glow: '0 0 20px rgba(34, 197, 94, 0.4)' },
+        struggling: { start: '#f59e0b', end: '#d97706', glow: '0 0 20px rgba(245, 158, 11, 0.4)' },
+        overloaded: { start: '#ef4444', end: '#b91c1c', glow: '0 0 20px rgba(239, 68, 68, 0.4)' },
+        calibrating: { start: '#3b82f6', end: '#06b6d4', glow: '0 0 20px rgba(59, 130, 246, 0.4)' }
+    };
+
+    const config = colors[state] || colors.engaged;
+    document.documentElement.style.setProperty('--meter-color-start', config.start);
+    document.documentElement.style.setProperty('--meter-color-end', config.end);
+    document.documentElement.style.setProperty('--meter-glow', config.glow);
+    document.documentElement.style.setProperty('--webcam-glow', config.glow.replace('20px', '30px'));
+
+    // 3. Visual Indicator (Indicator Dot)
     if (elements.engagementIndicator) {
+        const oldState = elements.engagementIndicator.classList.contains(state);
         elements.engagementIndicator.className = `engagement-badge ${state}`;
+
         const label = elements.engagementIndicator.querySelector('.status-label');
         if (label) label.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+
+        // Pulse dot on state change
+        const dot = elements.engagementIndicator.querySelector('.status-dot');
+        if (dot && !oldState) {
+            dot.classList.remove('pulsing');
+            void dot.offsetWidth; // Trigger reflow
+            dot.classList.add('pulsing');
+        }
     }
 
-    // Status Text Messages
+    // 4. Update Webcam Card State
+    const webcamCard = document.querySelector('.webcam-card');
+    if (webcamCard) {
+        webcamCard.className = `webcam-card ${state}`;
+    }
+
+    // 5. Status Text Messages
     if (elements.statusText && !getAdaptationState().isLoading) {
         if (isCalibrating) {
             elements.statusText.textContent = "Calibrating for your profile...";
@@ -300,25 +340,27 @@ function handleAdaptationChange(adaptation) {
 
     // 2. Clear overlays if back to normal
     if (adaptation.type === 'none') {
-        if (elements.adaptedContent) elements.adaptedContent.classList.add('hidden');
-        if (elements.originalContent) elements.originalContent.style.opacity = "1";
+        if (elements.contentArea) elements.contentArea.classList.remove('adapted-active');
         return;
     }
 
     // 3. Show Adapted Interface
-    if (elements.adaptedContent) elements.adaptedContent.classList.remove('hidden');
-    if (elements.originalContent) elements.originalContent.style.opacity = "0.3";
+    if (elements.contentArea) elements.contentArea.classList.add('adapted-active');
 
     // 4. Update Body Content
     if (elements.adaptedBody) {
         if (!adaptation.content) {
             elements.adaptedBody.innerHTML = '<p class="error-text">Content is currently being adapted...</p>';
         } else {
-            // We split by double newline and wrap in paragraphs for a nice layout
-            elements.adaptedBody.innerHTML = String(adaptation.content)
+            const newContent = String(adaptation.content)
                 .split('\n\n')
                 .map(p => `<p>${p}</p>`)
                 .join('');
+
+            // Avoid flickering if content is same
+            if (elements.adaptedBody.innerHTML !== newContent) {
+                elements.adaptedBody.innerHTML = newContent;
+            }
         }
     }
 
@@ -345,6 +387,8 @@ function handleAdaptationChange(adaptation) {
     // 7. Break Banner Logic
     if (adaptation.type === 'break') {
         showBreakBanner();
+    } else {
+        hideBreakBanner();
     }
 }
 
@@ -411,12 +455,32 @@ function handleSectionNavigation(direction) {
     }
 }
 
-function handleChunkNavigation(direction) {
-    const chunk = direction === 'next' ? nextChunk() : previousChunk();
+async function handleChunkNavigation(direction) {
+    const slideClass = direction === 'next' ? 'chunk-slide-left' : 'chunk-slide-right';
+    const inClass = direction === 'next' ? 'chunk-slide-in-right' : 'chunk-slide-in-left';
 
-    if (chunk) {
-        const adaptation = getAdaptationState();
-        handleAdaptationChange(adaptation);
+    if (elements.adaptedBody) {
+        elements.adaptedBody.classList.add(slideClass);
+
+        // Wait for slide out
+        await new Promise(r => setTimeout(r, 200));
+
+        const chunk = direction === 'next' ? nextChunk() : previousChunk();
+
+        if (chunk) {
+            const adaptation = getAdaptationState();
+            handleAdaptationChange(adaptation);
+
+            elements.adaptedBody.classList.remove(slideClass);
+            elements.adaptedBody.classList.add(inClass);
+
+            // Wait for slide in and cleanup
+            setTimeout(() => {
+                elements.adaptedBody.classList.remove(inClass);
+            }, 200);
+        } else {
+            elements.adaptedBody.classList.remove(slideClass);
+        }
     }
 }
 
@@ -486,9 +550,11 @@ function updateAudioButton(isPlaying) {
     const icon = elements.audioBtn.querySelector('.icon');
 
     if (isPlaying) {
+        elements.audioBtn.classList.add('playing');
         if (label) label.textContent = "Stop Audio";
         if (icon) icon.textContent = "⏹️";
     } else {
+        elements.audioBtn.classList.remove('playing');
         if (label) label.textContent = "Listen";
         if (icon) icon.textContent = "🔊";
     }
@@ -507,11 +573,25 @@ function hideLoadingState() {
 }
 
 function showBreakBanner() {
-    if (elements.breakBanner) elements.breakBanner.classList.remove('hidden');
+    if (elements.breakBanner) {
+        elements.breakBanner.classList.remove('hidden');
+        // Small delay to trigger transition
+        requestAnimationFrame(() => {
+            elements.breakBanner.classList.add('active');
+        });
+    }
 }
 
 function hideBreakBanner() {
-    if (elements.breakBanner) elements.breakBanner.classList.add('hidden');
+    if (elements.breakBanner) {
+        elements.breakBanner.classList.remove('active');
+        // Wait for transition before hiding
+        setTimeout(() => {
+            if (!elements.breakBanner.classList.contains('active')) {
+                elements.breakBanner.classList.add('hidden');
+            }
+        }, 500);
+    }
 }
 
 /**
