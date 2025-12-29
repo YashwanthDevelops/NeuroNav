@@ -45,10 +45,12 @@ NeuroNav is an intelligent educational platform designed to support neurodiverge
    npm install
    ```
 
-3. **Configure API Key**
-   Open `src/services/ai.js` and replace the placeholder with your Gemini API key:
-   ```javascript
-   const API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+3. **Configure Environment Variables**
+   Create a `.env` file in the root directory (you can copy `.env.example`) and add your Gemini API key:
+   ```bash
+   cp .env.example .env
+   # Then edit .env and add your key:
+   VITE_GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
 4. **Run the development server**
