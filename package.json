@@ -1,0 +1,26 @@
+{
+  "name": "neuronav",
+  "version": "1.0.0",
+  "description": "AI learning companion for neurodivergent students",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "education",
+    "accessibility",
+    "ai",
+    "neurodivergent"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.x.x"
+  },
+  "dependencies": {
+    "face-api.js": "^0.22.2"
+  }
+}

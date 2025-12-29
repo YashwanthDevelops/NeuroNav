@@ -1,0 +1,25 @@
+[
+    {
+        "id": "bio-101",
+        "title": "Introduction to Cell Biology",
+        "content": "Cells are the fundamental building blocks of all living organisms. Every living thing, from the smallest bacterium to the largest whale, is composed of one or more cells. \n\nThe cell theory, one of the foundational principles of biology, states three key ideas: all living organisms are composed of cells, cells are the basic unit of structure and function in living organisms, and all cells arise from pre-existing cells through cell division.\n\nThere are two main types of cells: prokaryotic and eukaryotic. Prokaryotic cells, found in bacteria and archaea, lack a nucleus and other membrane-bound organelles. Eukaryotic cells, found in plants, animals, fungi, and protists, contain a nucleus that houses their genetic material, as well as various specialized organelles.",
+        "simplifiedContent": "Cells are like tiny building blocks that make up all living things.\n\nThink of it like LEGO - everything alive is built from these small pieces called cells.\n\nThere are two types:\n• Simple cells (prokaryotic) - like bacteria\n• Complex cells (eukaryotic) - like the cells in your body\n\nAll cells come from other cells dividing in half.",
+        "chunkedContent": [
+            "Cells are the building blocks of life.",
+            "Every living thing is made of cells.",
+            "There are two types: simple and complex.",
+            "All cells come from other cells."
+        ]
+    },
+    {
+        "id": "phys-101",
+        "title": "Solar Energy Principles",
+        "content": "Solar energy is radiant light and heat from the Sun that is harnessed using a range of technologies such as solar power to generate electricity, solar thermal energy including solar water heating, and solar architecture. It is an essential source of renewable energy, and its technologies are broadly characterized as either passive solar or active solar depending on how they capture and distribute solar energy or convert it into solar power.",
+        "simplifiedContent": "Solar energy is light and heat from the sun.\n\nWe can use special machines to turn this light into electricity to power our homes.\n\nIt is 'renewable' energy, which means it never runs out as long as the sun is shining.",
+        "chunkedContent": [
+            "Solar energy comes from the sun's light and heat.",
+            "We use solar panels to make electricity.",
+            "It is a clean, renewable energy source."
+        ]
+    }
+]

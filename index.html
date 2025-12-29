@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="NeuroNav - AI learning companion that adapts educational content in real-time for neurodivergent students using face-api.js and Gemini API.">
+  <meta name="theme-color" content="#0d0d12">
+  <title>NeuroNav - Adaptive Learning</title>
+
+  <!-- Google Fonts - Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+
+  <!-- Internal Styling -->
+  <link rel="stylesheet" href="./src/styles/main.css">
+
+  <!-- face-api.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+
+<body class="dark-theme">
+
+  <!-- SCREEN 1: PERMISSION SCREEN -->
+  <section id="permission-screen" class="screen permission-screen">
+    <div class="permission-card">
+      <div class="logo-container">
+        <span class="logo-emoji" aria-hidden="true">🧠</span>
+        <h1 class="app-title">NeuroNav</h1>
+      </div>
+      <p class="tagline">Learning that adapts to you</p>
+
+      <div class="description-box">
+        <p class="intro-text">
+          NeuroNav uses advanced AI to monitor your engagement and focus levels in real-time.
+          When things get overwhelming, it automatically simplifies lesson content to help you stay on track.
+        </p>
+      </div>
+
+      <div class="privacy-notice" role="note">
+        <span class="lock-icon" aria-hidden="true">🔒</span>
+        <p>Your camera data is processed locally and never leaves your device.</p>
+      </div>
+
+      <button id="start-btn" class="cta-button" aria-label="Enable Camera and Start Learning">
+        Enable Camera & Start Learning
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: LEARNING SCREEN -->
+  <section id="learning-screen" class="screen learning-screen hidden" aria-hidden="true">
+    <header class="app-header">
+      <div class="header-left">
+        <span class="header-logo">🧠</span>
+        <span class="brand-name">NeuroNav</span>
+      </div>
+      <div class="header-center">
+        <h2 id="lesson-title" class="lesson-title">Loading Lesson...</h2>
+      </div>
+      <div class="header-right">
+        <div id="engagement-indicator" class="engagement-badge" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="status-label">Initializing...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout-container">
+      <!-- Left side: Content Area -->
+      <section id="content-area" class="content-area">
+        <div class="content-wrapper">
+          <article id="original-content" class="lesson-article">
+            <!-- Content will be injected here -->
+          </article>
+
+          <article id="adapted-content" class="lesson-article adapted hidden" aria-live="polite">
+            <header class="adaptation-header">
+              <div class="header-left-adapt">
+                <span id="adaptation-badge" class="badge">✨ Simplified For You</span>
+                <div id="chunk-nav" class="chunk-nav hidden">
+                  <button id="prev-chunk-btn" class="nav-btn" aria-label="Previous chunk">←</button>
+                  <span id="chunk-counter" class="chunk-counter">1 / 1</span>
+                  <button id="next-chunk-btn" class="nav-btn" aria-label="Next chunk">→</button>
+                </div>
+              </div>
+              <button id="show-original-btn" class="text-button" aria-label="Show original lesson content">Show
+                Original</button>
+            </header>
+            <div class="adapted-body">
+              <!-- Simplified content will be injected here -->
+            </div>
+          </article>
+        </div>
+
+        <footer class="content-controls">
+          <div class="footer-left">
+            <button id="audio-btn" class="icon-button" aria-label="Read text-to-speech">
+              <span class="icon">🔊</span>
+              <span class="label">Listen</span>
+            </button>
+          </div>
+          <div class="footer-right-nav">
+            <button id="prev-section-btn" class="button secondary" disabled>Previous Section</button>
+            <button id="next-section-btn" class="button primary">Next Section</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right side: Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="webcam-card">
+          <div class="video-container">
+            <video id="webcam-video" autoplay muted playsinline
+              aria-label="Webcam feed for engagement detection"></video>
+            <canvas id="face-canvas"></canvas>
+          </div>
+          <div class="video-overlay-text">Live Monitoring</div>
+        </div>
+
+        <div class="status-card">
+          <div class="meter-group">
+            <div class="meter-header">
+              <label for="engagement-meter">Engagement Score</label>
+              <span id="engagement-score" class="score-value">0%</span>
+            </div>
+            <meter id="engagement-meter" min="0" max="100" low="30" high="70" optimum="90" value="0"></meter>
+          </div>
+
+          <div class="status-info">
+            <p class="status-label">System Status</p>
+            <p id="status-text" class="status-value">Calibrating sensors...</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Break Suggestion Banner -->
+    <div id="break-banner" class="break-banner hidden" role="alert" aria-live="assertive">
+      <div class="break-content">
+        <span class="break-icon">☕</span>
+        <p class="break-message">Take a moment? You seem a bit overwhelmed. A 5-minute break might help.</p>
+      </div>
+      <div class="break-actions">
+        <button id="dismiss-break-btn" class="button secondary">Dismiss</button>
+        <button id="start-break-btn" class="button primary">Take a Break</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main JavaScript module -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>
