@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 // TODO: Move API key to environment variable for production
-const API_KEY = 'AIzaSyCK6avVnlYMs1jRdNlf7C44I0rxHqR3r1w';
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 const CONFIG = {
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',

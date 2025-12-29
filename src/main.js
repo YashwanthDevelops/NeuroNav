@@ -18,8 +18,7 @@ import { initAI } from './services/ai.js';
 // CONFIGURATION & STATE
 // ═══════════════════════════════════════════════════════════════════════════
 
-// TODO: Move to environment variable for production
-const GEMINI_API_KEY = 'YOUR_API_KEY_HERE';
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 
 const state = {
     isRunning: false,
